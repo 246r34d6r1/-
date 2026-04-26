@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<头>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, touch-action: manipulation, viewport-fit=cover">
+    <title>西奥小镇 · 升级版</title>
+    <风格>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        身体 { 背景:#2c3e50; display:弯曲; justify-content:center; align-items:center; min-height:100vh; font-family:sans-serif; touch-action:manipulation; padding:10PX; }
+        #main-menu, #game-container {
+            width:100%; max-width:500PX; height:95vh; max-height:850PX; 边界半径:24PX; overflow:hidden;
+            display:弯曲; flex-direction:column; 背景:linear-gradient(180deg, #87CEEB 0%, #E0F2B6 40%, #6B8E23 70%, #5C4033 100%);
+        }
+        #main-menu {
+            背景:linear-gradient(180deg, #0f2027, #203a43, #2c5364);
+            justify-content:center; align-items:center; 颜色:白色的; position:relative;
+        }
+        .menu-title { 字体大小:38PX; 字体粗细:900; 颜色:#f9d56e; margin-bottom:8PX; }
+        .menu-btn {
+            width:180PX; padding:12PX; margin:8PX; 背景:rgba(255,255,255,0.15);
+            边境:2PX solid rgba(255,255,255,0.3); 边界半径:30PX; text-align:center;
+            字体大小:16PX; 字体粗细:大胆的; 光标:指针; 颜色:白色的;
+        }
+        .menu-icons { position:absolute; top:20PX; left:20PX; display:弯曲; gap:15PX; }
+        .menu-icon {
+            width:40PX; height:40PX; 背景:rgba(255,255,255,0.2); 边界半径:50%;
+            display:弯曲; align-items:center; justify-content:center; 字体大小:22PX; 光标:指针;
+        }
+        .overlay {
+            position:fixed; top:0; left:0; right:0; bottom:0; 背景:rgba(0,0,0,0.7);
+            z-index:200; display:没有一个; align-items:center; justify-content:center;
+        }
+        .overlay.show { display:弯曲; }
+        .panel {
+            背景:#1e1e2a; 边界半径:20PX; padding:20PX; width:85%; max-width:350PX;
+            颜色:白色的; max-height:80vh; overflow-y:auto;
+        }
+        .panel H3 { text-align:center; margin-bottom:12PX; }
+        .panel p { 字体大小:14PX; line-height:1.5; margin-bottom:8PX; }
+        .panel 按钮 { display:block; margin:12PX auto 0; 背景：#e74c3c；颜色:白色的; 边境:没有一个; padding:8PX 24PX; 边界半径:20PX; 字体大小:14PX; 光标:指针; }
+        #game-container { display:没有一个; }
+        #sky { display:弯曲; align-items:center; justify-content:space-between; padding:8PX 12PX; }
+        .sun { width:36PX; height:36PX; 背景:#FFD700; 边界半径:50%; }
+        #top-btns { display:弯曲; gap:5PX; flex-wrap:wrap; }
+        #top-btns 按钮 { 背景:rgba(0,0,0,0.5); 颜色:白色的; 边境:没有一个; padding:5PX 10PX; 边界半径:15PX; 字体大小:12PX; 光标:指针; white-space:nowrap; }
+        #hud { display:弯曲; justify-content:space-around; padding:8PX 12PX; 背景:rgba(0,0,0,0.6); 颜色:白色的; margin:0 16PX; 边界半径:30PX; 字体大小:14PX; }
+        #city-scroll { 弯曲:1; overflow-y:auto; padding:10PX; }
+        .city-row { display:弯曲; justify-content:space-evenly; margin-bottom:10PX; }
+        .plot {
+            width:12%; aspect-ratio:0.7; 背景:rgba(255,255,240,0.35);
+            边境:2PX dashed rgba(0,0,0,0.2); 边界半径:10PX 10PX 4PX 4PX;
+            display:弯曲; flex-direction:column; align-items:center; justify-content:flex-end;
+            光标:指针; position:relative; 字体大小:22PX; 颜色:#333;
+        }
+        .plot.occupied { 背景:rgba(255,255,240,0.5); border-style:solid; }
+        .building-label { 字体大小:9PX; 背景:rgba(0,0,0,0.6); 颜色:白色的; padding:2PX 6PX; 边界半径:10PX; margin-bottom:2PX; }
+        .building-emoji { 字体大小:26PX; }
+        #build-panel {
+            背景:rgba(20,20,30,0.9); padding:10PX; display:弯曲; gap:6PX;
+            overflow-x:auto; 边界半径:20PX 20PX 0 0;
+        }
+        .build-card {
+            背景:rgba(255,255,255,0.15); 边界半径:14PX; padding:6PX 8PX;
+            text-align:center; 颜色:白色的; 光标:指针; min-width:60PX; 字体大小:12PX;
+            边境:2PX solid transparent;
+        }
+        .build-card.selected { border-color:#FFD700; }
+        .build-card.locked { opacity:0.4; filter:grayscale(0.6); 指针事件:没有一个; }
+        .build-emoji { 字体大小:20PX; }
+        .build-cost { 颜色:#FFD700; 字体大小:10PX; }
+        .build-req { 颜色:#ff9800; 字体大小:9PX; }
+        #message-text { text-align:center; 颜色:白色的; 字体大小:13PX; padding:4PX; min-height:20PX; }
+        .religion-bar-wrap { display:弯曲; align-items:center; gap:8PX; margin:8PX 0; }
+        .religion-bar-bg { 弯曲:1; height:16PX; 背景:rgba(255,255,255,0.2); 边界半径:8PX; overflow:hidden; }
+        .religion-bar-fill { height:100%; border-radius:8px; }
+
+        /* 建筑详情卡 */
+        #building-detail-overlay { z-index:210; }
+        .detail-card {
+            background:#1e1e2a; border-radius:24px; padding:20px; width:280px;
+            color:white; text-align:center; position:relative;
+        }
+        .detail-close { position:absolute; top:10px; right:15px; font-size:20px; cursor:pointer; }
+        .detail-name { font-size:20px; font-weight:bold; margin-bottom:5px; }
+        .detail-icon { font-size:60px; margin:10px 0; }
+        .detail-stats { text-align:left; margin:10px 20px; font-size:15px; }
+        .detail-stats span { float:right; }
+        .detail-buttons { display:flex; gap:15px; margin-top:20px; justify-content:center; }
+.detail-btn{detail-btn.{
+柔线：1；填充：12px；边框半径：30px；边框：无；flex:1; padding:12PX; 边界半径:30PX; 边境:没有一个;
+字体大小:16PX；字体-重量：粗体；光标：指针；字体大小:16PX; 字体粗细:大胆的; 光标:指针;
+        }
+.详图升级{背景：#f39c12；颜色:白色的；}详图升级 { 背景：#f39c12；颜色:白色的; }
+.细节升级。已禁用{背景：#555；颜色：#AAA；指针事件：无；}详图升级.禁用 { 背景:#555; 颜色：#<.<p>🏫  教育需按小学→中学→大学→研究院顺序解锁.</p>p>🏫  教育需按小学→中学→大学→研究院顺序解锁。</p></div班级).</p>p>⬆️  点击建筑可升级，提升属性(最高5级).</p>
+<p>🏫  教育需按小学→中学→大学→研究院顺序解锁.</p>p>🏫  教育需按小学→中学→大学→研究院顺序解锁。</p>详图-拆除{背景：#e74c3c；彩色:白色的；}详图-拆除 { 背景：#e74c3c；颜色:白色的; }
+</风格>风格>
+</头>头>
+<身体>身体>
+
+<! -- 主菜单 -->-- 主菜单 -->
+<div身份标识="主菜单">div 身份标识="主菜单">
+<div班级="菜单图标">div 班级="菜单图标">
+<div班级="菜单图标"onClick="窗口。OpenSettings()”。OpenSettings()">⚙️</div>>div 班级="菜单图标" onClick="window.openSettings()".openSettings()">⚙️</div> >
+<div班级="菜单图标"onClick="window.openTutorial()"。openTutorial()">❓</div>div班级="菜单图标"onClick="风噢.openTutorial()”。openTutorial()">❓</div>="window.openTutorial()"。openTutorial()">❓</div>div班级="菜单图标"onClick="窗口。openTutorial()".openTutorial()">❓</div>div班级="菜单图标"onClick="window.openTutorial()".openTutorial()">❓</div>div班级="菜单图标"onClick="风噢.openTutorial()".openTutorial()">❓</div>="window.openTutorial()".openTutorial()">❓</div>div班级="菜单图标"onClick="窗户.openTutorial()".openTutorial()">❓</div>
+</div>div>
+<
+<div班级="menu-btn"onClick="窗口.StartNewGame()"".StartNewGame()">🆕  开始新游戏</div>div班级="menu-btn"onClick="窗口。StartNewGame()""。StartNewGame()">🆕  开始新游戏</div>div班级="menu-btn"onClick="窗口。StartNewGame()""。StartNewGame()">🆕  开始新游戏</div>div班级="menu-btn"onClick="窗口。StartNewGame()""。StartNewGame()">🆕  开始新游戏</div>div班级="menu-btn"onClick="窗口.StartNewGame()"".StartNewGame()">🆕  开始新游戏</div>div班级="menu-btn"onClick="window.StartNewGame()"".StartNewGame()">🆕  开始新游戏</div>div班级="menu-btn"onClick="窗口.StartNewGame()"".StartNewGame()">🆕  开始新游戏</div>div班级="menu-btn"onClick="window.StartNewGame()"".StartNewGame()">🆕  开始新游戏</div>
+<div班级="menu-btn"onClick="窗口.startLoadGame()"。startLoadGame()">📂  读取存档</div>div班级="menu-btn"onClick="窗口.StartLoadGame()"。startLoadGame()">📂  读取存档</div>div班级="menu-btn"onClick="窗口.StartLoadGame()"".startLoadGame()">📂  读取存档</div>div班级="menu-btn"onClick="窗口.StartLoadGame()"。startLoadGame()">📂  读取存档</div>div班级="menu-btn"onClick="窗口.StartLoadGame()"。startLoadGame()">📂  读取存档</div>div班级="menu-btn"onClick="window.startLoadGame()"。startLoadGame()">📂  读取存档</div>div班级="menu-btn"onClick="窗口.StartLoadGame()".start()"。startLoadGame()">📂  读取存档</div>div班级="menu-btn"onClick="window.startLoadGame()"。startLoadGame()">📂  读取存档</div>
+</div>div>div>div>div>div>div>
+        <button onclick="window.closeTutorial()">关闭</button>
+    </div>
+</div>
+
+<!-- 游戏主体 -->
+<div id="game-container">
+    <div id="sky">
+        <div class="sun"></div>
+        <div id="top-btns">
+            <button onclick="window.showReligion()">📊</button>
+            <button onclick="window.buyRow()">➕行(<span id="row-price">200</span>💰)</button>
+            <button onclick="window.toggleSpeed()">⏩<span id="speed-label">1x</span></button>
+            <button onclick="window.saveGame()">💾</button>
+            <button onclick="window.startLoadGame()">📂</button>
+        </div>
+    </div>
+    <div id="hud">
+        <span>💰 <span id="gold-display">500</span> <span id="income-rate">(+0.0/s)</span></span>
+        <span>👥 <span id="pop-display">0</span></span>
+        <span>😊 <span id="happiness-display">75%</span></span>
+    </div>
+    <div id="city-scroll"></div>
+    <div id="message-text"></div>
+    <div id="build-panel"></div>
+</div>
+
+<!-- 宗教弹窗 -->
+<div class="overlay" id="religion-overlay">
+    <div class="panel">
+        <h3>🛐 宗教分布</h3>
+        <div id="religion-bars"></div>
+        <button onclick="window.closeReligion()">关闭</button>
+    </div>
+</div>
+
+<!-- 建筑详情弹窗 -->
+<div class="overlay" id="building-detail-overlay">
+    <div class="detail-card">
+        <div class="detail-close" onclick="window.closeBuildingDetail()">✕</div>
+        <div class="detail-name" id="detail-name"></div>
+        <div class="detail-icon" id="detail-icon"></div>
+        <div class="detail-stats" id="detail-stats"></div>
+        <div class="detail-buttons">
+            <button class="detail-btn detail-upgrade" id="detail-upgrade-btn" onclick="window.upgradeBuilding()">⬆️ 升级</button>
+            <button class="detail-btn detail-demolish" onclick="window.demolishBuilding()">🗑️ 拆除</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // 全局状态
+    window.state = {
+        gold: 500,
+        population: 0,
+        happiness: 75,
+        rows: [new Array(7).fill(null)],   // 每个元素为 null 或 {id, level}
+        selectedBuilding: null,
+        rowCost: 200,
+        gameSpeed: 1,
+        religions: {},
+        detailTarget: null                // {rowIdx, colIdx}
+    };
+
+    const MAX_LEVEL = 5;
+
+    const religionColors = {
+        '基督教':'#4a90d9','伊斯兰教':'#2ecc71','佛教':'#f39c12',
+        '道教':'#9b59b6','印度教':'#e74c3c','无宗教':'#95a5a6'
+    };
+
+    const buildings = [
+            {id:'house',name:'住宅',emoji:'🏠',cost:100,pop:10,happiness:5,tax:2,req:null},
+        {id:'farm',name:'农场',emoji:'🌾',cost:80,pop:2,happiness:3,tax:1,req:null},
+        {id:'shop',name:'商店',emoji:'🏪',cost:150,pop:5,happiness:8,tax:4,req:null},
+        {id:'park',name:'公园',emoji:'🌳',cost:50,pop:0,happiness:10,tax:0,req:null},
+        {id:'factory',name:'工厂',emoji:'🏭',cost:300,pop:8,happiness:-10,tax:10,req:null},
+        {id:'hospital',name:'医院',emoji:'🏥',cost:250,pop:0,happiness:20,tax:0,req:null},
+        {id:'windmill',name:'风车',emoji:'🎡',cost:120,pop:0,happiness:8,tax:1,req:null},
+        {id:'well',name:'水井',emoji:'⛲',cost:60,pop:0,happiness:6,tax:0,req:null},
+        {id:'statue',name:'雕像',emoji:'🗽',cost:180,pop:0,happiness:12,tax:2,req:null},
+        {id:'church',name:'教堂',emoji:'🕍',cost:80,pop:0,happiness:4,tax:1,req:null},
+        {id:'temple',name:'寺庙',emoji:'🛕',cost:80,pop:0,happiness:4,tax:1,req:null},
+        {id:'buddha',name:'佛堂',emoji:'🙏',cost:80,pop:0,happiness:4,tax:1,req:null},
+        {id:'taoist',name:'道观',emoji:'☯️',cost:80,pop:0,happiness:4,tax:1,req:null},
+        {id:'primary',name:'小学',emoji:'🏫',cost:120,pop:2,happiness:8,tax:1,req:null},
+        {id:'middle',name:'中学',emoji:'🏫',cost:180,pop:3,happiness:10,tax:2,req:'primary'},
+        {id:'college',name:'大学',emoji:'🏛️',cost:300,pop:5,happiness:15,tax:3,req:'middle'},
+        {id:'grad',name:'研究生院',emoji:'🎓',cost:500,pop:8,happiness:20,tax:5,req:'college'}
+    ];
+
+    const events = [
+        {text:'商人赞助！',gold:150,happiness:0,emoji:'🧑‍💼'},
+        {text:'作物丰收',gold:100,happiness:5,emoji:'🌽'},
+        {text:'庆典',gold:-50,happiness:15,emoji:'🎉'},
+        {text:'火灾',gold:-200,happiness:-10,emoji:'🔥'},
+        {text:'居民抱怨',gold:0,happiness:-8,emoji:'😤'},
+        {text:'捐赠',gold:200,happiness:2,emoji:'🧳'},
+        {text:'宗教活动',gold:30,happiness:5,emoji:'🛐'},
+        {text:'学术声望',gold:100,happiness:8,emoji:'🎓'}
+    ];
+
+    const $ = id => document.getElementById(id);
+    let tickTimer, eventTimer, religionTimer;
+
+    // 获取建筑基础数据
+    function getBuildingById(id) {
+        return buildings.find(b => b.id === id);
+    }
+
+    // 根据等级计算属性
+    function getBuildingStats(buildingId, level) {
+        const base = getBuildingById(buildingId);
+        if (!base) return null;
+        const mult = level - 1;
+        const pop = base.pop + Math.floor(base.pop * 0.2 * mult);
+        const tax = base.tax + Math.floor(base.tax * 0.25 * mult);
+        // 满意度的改变：正数增加，负数改善（向0靠近）
+        let happiness;
+        if (base.happiness >= 0) {
+            happiness = base.happiness + Math.floor(base.happiness * 0.15 * mult);
+        } else {
+            happiness = base.happiness + Math.floor(Math.abs(base.happiness) * 0.15 * mult);
+            if (happiness > 0) happiness = 0; // 最多改善到0
+        }
+        return { pop, tax, happiness };
+    }
+
+    // 升级费用
+    function getUpgradeCost(buildingId, currentLevel) {
+        const base = getBuildingById(buildingId);
+        if (!base || currentLevel >= MAX_LEVEL) return Infinity;
+        return base.cost * currentLevel;
+    }
+
+    window.showMessage = (text, good=true) => {
+        const el = $('message-text');
+        if (!el) return;
+        el.textContent = text;
+        el.style.color = good ? '#2ecc71' : '#e74c3c';
+    };
+
+    window.updateUI = () => {
+        const s = window.state;
+        $('gold-display').textContent = s.gold;
+        $('pop-display').textContent = s.population;
+        $('happiness-display').textContent = s.happiness + '%';
+        $('row-price').textContent = s.rowCost;
+        $('speed-label').textContent = s.gameSpeed + 'x';
+        $('settings-speed').textContent = s.gameSpeed + 'x';
+
+        let totalTax = 0;
+        s.rows.forEach(row => row.forEach(cell => {
+            if (!cell) return;
+            const stats = getBuildingStats(cell.id, cell.level);
+            if (stats) totalTax += stats.tax;
+        }));
+        if (s.happiness < 40) totalTax = Math.floor(totalTax * 0.5);
+        const perSecond = totalTax * s.gameSpeed / 8;
+        $('income-rate').textContent = '(+' + perSecond.toFixed(1) + '/s)';
+    };
+
+    window.calculateStats = () => {
+        const s = window.state;
+        let totalPop = 0, totalHap = 0;
+        s.rows.forEach(row => row.forEach(cell => {
+            if (!cell) return;
+            const stats = getBuildingStats(cell.id, cell.level);
+            if (stats) {
+                totalPop += stats.pop;
+                totalHap += stats.happiness;
+            }
+        }));
+        s.population = totalPop;
+        s.happiness = Math.min(100, Math.max(0, 75 + totalHap));
+    };
+
+    window.collectTaxes = () => {
+        const s = window.state;
+        let income = 0;
+        s.rows.forEach(row => row.forEach(cell => {
+            if (!cell) return;
+            const stats = getBuildingStats(cell.id, cell.level);
+            if (stats) income += stats.tax;
+        }));
+        if (s.happiness < 40) income = Math.floor(income * 0.5);
+        s.gold += income;
+    };
+
+    window.randomEvent = () => {
+        const e = events[Math.floor(Math.random() * events.length)];
+        const s = window.state;
+        s.gold += e.gold;
+        s.happiness = Math.min(100, Math.max(0, s.happiness + e.happiness));
+        if (s.gold < 0) s.gold = 0;
+        window.showMessage(e.emoji + ' ' + e.text, e.gold >= 0 && e.happiness >= 0);
+        window.updateUI();
+    };
+
+    window.generateReligions = () => {
+        const pool = ['基督教','伊斯兰教','佛教','道教','印度教','无宗教'];
+        const num = 3 + Math.floor(Math.random() * 2);
+        const sel = [];
+        const shuf = [...pool].sort(() => Math.random() - 0.5);
+        for (let i=0; i<num; i++) sel.push(shuf[i]);
+        let rem = 100;
+        const res = {};
+        sel.forEach((name, idx) => {
+            if (idx === sel.length-1) res[name] = rem;
+            else {
+                const p = Math.floor(Math.random() * (rem - (sel.length-idx-1))) + 1;
+                res[name] = p;
+                rem -= p;
+            }
+        });
+        window.state.religions = res;
+    };
+
+    window.fluctuateReligions = () => {
+        const rel = window.state.religions;
+        const keys = Object.keys(rel);
+        if (keys.length < 2) return;
+        const i1 = Math.floor(Math.random() * keys.length);
+        let i2 = Math.floor(Math.random() * keys.length);
+        while (i2 === i1) i2 = Math.floor(Math.random() * keys.length);
+        const shift = 1 + Math.floor(Math.random() * 3);
+        if (rel[keys[i1]] >= shift) {
+            rel[keys[i1]] -= shift;
+            rel[keys[i2]] += shift;
+        }
+    };
+
+    window.renderReligionPanel = () => {
+        const bars = $('religion-bars');
+        if (!bars) return;
+        bars.innerHTML = '';
+        Object.entries(window.state.religions).forEach(([name, pct]) => {
+            const color = religionColors[name] || '#ccc';
+            const wrap = document.createElement('div');
+            wrap.className = 'religion-bar-wrap';
+        window.state.detailTarget = { rowIdx, colIdx };
+        const b = getBuildingById(cell.id);
+        const stats = getBuildingStats(cell.id, cell.level);
+        const upgradeCost = getUpgradeCost(cell.id, cell.level);
+
+        $('detail-name').textContent = b.name + ' (Lv.' + cell.level + ')';
+        $('detail-icon').textContent = b.emoji;
+
+        let statsHTML = '';
+        statsHTML += `<div>👥 人口 <span>${stats.pop >= 0 ? '+' + stats.pop : stats.pop}</span></div>`;
+        statsHTML += `<div>💰 税收 <span>${stats.tax >= 0 ? '+' + stats.tax : stats.tax}</span></div>`;
+        statsHTML += `<div>😊 满意度 <span>${stats.happiness >= 0 ? '+' + stats.happiness : stats.happiness}</span></div>`;
+        $('detail-stats').innerHTML = statsHTML;
+
+        const upgradeBtn = $('detail-upgrade-btn');
+        if (cell.level >= MAX_LEVEL || window.state.gold < upgradeCost) {
+            upgradeBtn.classList.add('disabled');
+        } else {
+            upgradeBtn.classList.remove('disabled');
+        }
+        upgradeBtn.textContent = cell.level >= MAX_LEVEL ? '⬆️ 已满级' : `⬆️ 升级 (💰${upgradeCost})`;
+
+        $('building-detail-overlay').classList.add('show');
+    };
+
+    window.closeBuildingDetail = () => {
+        $('building-detail-overlay').classList.remove('show');
+        window.state.detailTarget = null;
+    };
+
+    window.upgradeBuilding = () => {
+        const target = window.state.detailTarget;
+        if (!target) return;
+        const cell = window.state.rows[target.rowIdx][target.colIdx];
+        if (!cell || cell.level >= MAX_LEVEL) return;
+        const cost = getUpgradeCost(cell.id, cell.level);
+        if (window.state.gold < cost) {
+            window.showMessage('金币不足', false);
+            window.closeBuildingDetail();
+            return;
+        }
+        window.state.gold -= cost;
+        cell.level++;
+        window.calculateStats();
+        window.updateUI();
+        window.renderCity();
+        window.showMessage(`升级成功！`, true);
+        // 刷新详情弹窗
+        window.showBuildingDetail(target.rowIdx, target.colIdx);
+    };
+
+    window.demolishBuilding = () => {
+        const target = window.state.detailTarget;
+        if (!target) return;
+        window.state.rows[target.rowIdx][target.colIdx] = null;
+        window.closeBuildingDetail();
+        window.calculateStats();
+        window.updateUI();
+        window.renderCity();
+        window.renderBuildPanel();
+        window.showMessage('已拆除', true);
+    };
+
+    window.buyRow = () => {
+        const s = window.state;
+        if (s.gold < s.rowCost) { window.showMessage('金币不足', false); return; }
+        s.gold -= s.rowCost;
+        s.rows.push(new Array(7).fill(null));
+        s.rowCost *= 2;
+        window.updateUI();
+        window.renderCity();
+        window.showMessage('购买了一行土地！', true);
+    };
+
+    window.toggleSpeed = () => {
+        const s = window.state;
+        s.gameSpeed = s.gameSpeed === 1 ? 2 : 1;
+        window.updateUI();
+        window.restartLoops();
+        window.showMessage(`速度切换为 ${s.gameSpeed}x`, true);
+    };
+
+    window.saveGame = () => {
+        const data = {
+            gold: window.state.gold,
+            happiness: window.state.happiness,
+            rows: window.state.rows,
+            rowCost: window.state.rowCost,
+            religions: window.state.religions,
+            gameSpeed: window.state.gameSpeed
+        };
+        localStorage.setItem('xiaoTownV7', JSON.stringify(data));
+        window.showMessage('已保存', true);
+    };
+
+    window.loadGameData = () => {
+        const raw = localStorage.getItem('xiaoTownV7');
+        if (!raw) return false;
+        try {
+            const d = JSON.parse(raw);
+            window.state.gold = d.gold;
+            window.state.happiness = d.happiness;
+            window.state.rows = d.rows;
+            window.state.rowCost = d.rowCost || 200;
+            window.state.gameSpeed = d.gameSpeed || 1;
+            window.state.religions = d.religions || {};
+            if (Object.keys(window.state.religions).length === 0) window.generateReligions();
+            return true;
+        } catch { return false; }
+    };
+
+    window.restartLoops = () => {
+        clearInterval(tickTimer);
+        clearInterval(eventTimer);
+        clearInterval(religionTimer);
+        const tickMs = 8000 / window.state.gameSpeed;
+        const eventMs = 22000 / window.state.gameSpeed;
+        tickTimer = setInterval(() => {
+            window.collectTaxes();
+            window.calculateStats();
+            window.updateUI();
+            if (window.state.population > 0 && window.state.happiness < 30) window.showMessage('市民不满意！建公园吧', false);
+        }, tickMs);
+        eventTimer = setInterval(() => {
+            window.randomEvent();
+        }, eventMs);
+        religionTimer = setInterval(() => {
+            window.fluctuateReligions();
+            window.renderReligionPanel();
+        }, 15000 / window.state.gameSpeed);
+    };
+
+    window.resetNewGame = () => {
+        const s = window.state;
+        s.gold = 500;
+        s.happiness = 75;
+        s.rows = [new Array(7).fill(null)];
+        s.rowCost = 200;
+        s.gameSpeed = 1;
+        s.selectedBuilding = null;
+        s.population = 0;
+        s.detailTarget = null;
+        window.generateReligions();
+    };
+
+    window.startNewGame = () => {
+        window.resetNewGame();
+        window.calculateStats();
+        window.updateUI();
+        window.renderCity();
+窗户
+Const埃尔
+renderBuildPanel
+$('main-menu')。风格.显示='无'；
+'游戏容器'
+'建筑-细节-覆盖'
+'建筑-细节-覆盖'
+
+'柔性'
+显示
+窗户.ShowMessage('没有存档'，false)；.ShowMessage('没有存档'，false)；
+'无'
+}
+如果(窗户.loadGameData()){(窗户.loadGameData()){
+窗户.calculateStats()；.calculateStats()；
+窗户.updateUI()；.updateUI()；
+窗户.renderCity()；.renderCity()；
+窗户.renderBuildPanel()；.renderBuildPanel()；
+窗户.renderReligionPanel()；.renderReligionPanel()；
+窗户.restartLoops()；.restartLoops()；
+$('main-menu')。风格.显示='无'；('main-menu')。风格.显示='无'；
+$('游戏容器').风格.显示='柔性'；('游戏容器').风格.显示='柔性'；
+窗户.ShowMessage('存档已读取'，正确)；.ShowMessage('存档已读取'，正确)；
+}其他{其他{其他{其他{
+窗户.ShowMessage('存档损坏'，false)；.ShowMessage('存档损坏'，false)；
+        }
+};};
+
+窗户。OpenSettings=()=>$('设置覆盖').classList。添加('显示')；=()=>$('设置覆盖').classList。添加('显示')；
+窗户。closeSettings=()=>$('设置覆盖').classList。移除('显示')；=()=>$('设置覆盖').classList。移除('显示')；
+窗户。openTutorial=()=>$('教程覆盖').classList。添加('显示')；=()=>$('教程覆盖').classList。添加('显示')；
+窗户。closeTutorial=()=>$('教程覆盖').classList。移除('显示')；=()=>$('教程覆盖').classList。移除('显示')；
+窗户.showReligion=()=>{.showReligion=()=>{
+窗户.renderReligionPanel()；.renderReligionPanel()；
+$('宗教覆盖').classList。添加('显示')；('宗教覆盖').classList。添加('显示')；
+};};
+窗户.closeReligion=()=>$('宗教重叠').classList。移除('显示')；.closeReligion=()=>$('宗教重叠').classList。移除('显示')；
+
+// 遮罩关闭
+['设置-覆盖'，'教程-覆盖'，'宗教-覆盖'，'建筑-细节-覆盖'].foreach(身份标识=>{'设置-覆盖'，'教程-覆盖'，'宗教-覆盖'，'建筑-细节-覆盖'].foreach(身份标识=>{'设置-覆盖'，'教程-覆盖'，'宗教-覆盖'，'建筑-细节-覆盖'].foreach(身份标识=>{'设置-覆盖'，'教程-覆盖'，'宗教-覆盖'，'建筑-细节-覆盖'].foreach(身份标识=>{
+Const埃尔
